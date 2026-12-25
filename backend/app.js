@@ -1,3 +1,7 @@
+const dns = require('dns');
+dns.setServers(['1.1.1.1', '8.8.8.8']);
+
+
 // CHANGED: refactored. Config validation, CORS fix, health reports DB state,
 // 404 + error middleware, graceful shutdown, process-level error handlers.
 const express = require("express");
@@ -36,6 +40,8 @@ function createApp(config = getConfig()) {
   app.use("/api/dashboard", require("./routes/dashboard"));
   app.use("/dashboard", require("./routes/dashboard"));
   app.use("/api/accounts", require("./routes/accounts"));
+  app.use("/api/external-transfers", require("./routes/externalTransfers"));
+  app.use("/api/demo-payouts", require("./routes/demoPayouts"));
   app.use("/accounts", require("./routes/accounts"));
   app.use("/api/transactions", require("./routes/transactions"));
   app.use("/transactions", require("./routes/transactions"));

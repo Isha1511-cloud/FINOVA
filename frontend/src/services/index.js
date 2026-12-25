@@ -8,8 +8,25 @@ export const authService={
  sendOtp:d=>pick(()=>mock.sendOtp(d),()=>http('/auth/otp/send',{method:'POST',body:d})),     // POST /auth/otp/send
  verifyOtp:d=>pick(()=>mock.verifyOtp(d),()=>http('/auth/otp/verify',{method:'POST',body:d})),// POST /auth/otp/verify
  resetPassword:d=>pick(()=>mock.resetPassword(d),()=>http('/auth/reset-password',{method:'POST',body:d}))};
-export const accountService={list:()=>pick(()=>mock.accounts(),()=>http('/accounts')),
- get:id=>pick(()=>mock.accounts().then(l=>l.find(a=>a.id===id)||Promise.reject(new Error('Account not found'))),()=>http(`/accounts/${id}`))}; // GET /accounts, GET /accounts/:id      // GET /accounts
+
+ export const accountService = {
+  list: () => pick(
+    () => mock.accounts(),
+    () => http('/accounts')
+  ),
+
+  get: id => pick(
+    () => mock.accounts().then(
+      l => l.find(a => a.id === id) || Promise.reject(new Error('Account not found'))
+    ),
+    () => http(`/accounts/${id}`)
+  ),
+
+  create: data => http('/accounts', {
+    method: 'POST',
+    body: data
+  })
+};
 export const transactionService={
  list:p=>pick(()=>mock.txList(p),()=>http('/transactions',{params:p})),                      // GET /transactions
  get:id=>pick(()=>mock.txGet(id),()=>http(`/transactions/${id}`))};                          // GET /transactions/:id
@@ -28,3 +45,15 @@ export const aiService={
 export const fraudService={
  list:()=>pick(()=>mock.fraudList(),()=>http('/fraud/alerts')),
  resolve:(id,status)=>pick(()=>mock.fraudResolve(id,status),()=>http(`/fraud/alerts/${id}`,{method:'PATCH',body:{status}}))};
+
+ export const demoPayoutService = {
+  getStatus: () => http('/demo-payouts/status'),
+
+  getTransfers: () => http('/external-transfers'),
+
+  updateTransferStatus: (id, status) =>
+    http(`/external-transfers/${id}/status`, {
+      method: "PATCH",
+      body: { status },
+    }),
+};

@@ -18,4 +18,51 @@ async function getById(req, res) {
   res.json(serializeAccount(account));
 }
 
-module.exports = { list, getById };
+// POST /api/accounts - Create a new account
+async function create(req, res) {
+  try {
+    const { accountType } = req.body || {};
+
+    const allowedTypes = [
+      "savings",
+      "current",
+      "salary",
+      "fixed_deposit"
+    ];
+
+    if (!allowedTypes.includes(accountType)) {
+      return res.status(400).json({
+        message: "Invalid account type."
+      });
+    }
+
+    // Generate a fictional account number for this demo app
+    const crypto = require("crypto");
+    const accountNumber = String(
+      crypto.randomInt(100000000000, 999999999999)
+    );
+
+    const account = await Account.create({
+      userId: req.user.id,
+      accountType,
+      accountNumber,
+      balance: 0,
+      available: 0,
+      currency: "INR",
+      status: "active"
+    });
+
+    return res.status(201).json({
+      message: "Account created successfully.",
+      account: serializeAccount(account)
+    });
+
+  } catch (error) {
+    console.error("Create account error:", error.message);
+
+    return res.status(500).json({
+      message: "Could not create account."
+    });
+  }
+}
+module.exports = { list, getById, create };

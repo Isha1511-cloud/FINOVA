@@ -81,3 +81,12 @@ share these collections and are now authenticated and owner-scoped too (their fe
 
 **Render:** set `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, `FRONTEND_URL` (your Vercel origin; comma-separate several), `NODE_ENV=production`.
 Health check path: `/api/health`. Do not run the seed in production unless you intend to (`ALLOW_SEED=true`).
+
+
+## Email OTP registration
+
+Registration now creates a temporary pending-registration record, sends a 6-digit OTP to the supplied email, and creates the permanent User document only after successful verification. OTPs expire after 10 minutes, are stored as SHA-256 hashes, and allow at most five incorrect attempts.
+
+Configure the SMTP variables in `backend/.env`. For Gmail, enable 2-Step Verification on the sending Google account and create an App Password; use that App Password as `SMTP_PASS` (not the normal Google password). Keep all SMTP credentials on the backend only.
+
+API flow: `POST /api/auth/register` with `{name,email,password,mobile}` sends the OTP; `POST /api/auth/otp/verify` with `{email,code}` completes registration; `POST /api/auth/otp/send` with `{email}` resends it.

@@ -1,4 +1,4 @@
-import {Link} from 'react-router-dom';import {Send,Repeat,Users,History,Gauge} from 'lucide-react';
+import {Link} from 'react-router-dom';import {Send,Repeat,Users,History,Gauge,ShieldCheck} from 'lucide-react';
 import {useAsync} from '../../hooks/useAsync.js';import {transferApi,beneficiaryApi} from '../../services/phase3.js';
 import {Card,PageHeader,Skeleton,EmptyState,ErrorState,Amt} from '../../components/common/ui.jsx';import {StatusBadge} from '../../components/transactions/TxItem.jsx';
 import {DevNotice,BenStatus,ProgressBar,rupee} from '../../components/p3/parts.jsx';import {dt} from '../../utils/format.js';
@@ -18,5 +18,14 @@ export default function TransferDashboard(){
   </div>
   <div className="min-w-0 space-y-4">
    <Card><h2 className="mb-3 flex items-center gap-2 font-semibold"><Gauge className="h-4 w-4"/>Transfer limits</h2>{lim.loading?<Skeleton className="h-20"/>:lim.error||!lim.data?<p className="muted text-sm">Limit information is not available right now.</p>:<div className="space-y-3 text-sm"><div className="flex justify-between"><span className="muted">Per transfer</span><b>{rupee(lim.data.perTransfer)}</b></div><div><div className="mb-1 flex justify-between"><span className="muted">Daily limit used</span><b>{rupee(lim.data.usedToday)} / {rupee(lim.data.daily)}</b></div><ProgressBar label="Daily transfer limit used" pct={lim.data.usedToday/lim.data.daily*100}/></div></div>}</Card>
-   <Card><h2 className="mb-2 font-semibold">Quick actions</h2><div className="grid gap-2"><Link className="btn-s justify-start" to="/transfers/new?mode=own"><Repeat className="h-4 w-4"/>Between my accounts</Link><Link className="btn-s justify-start" to="/beneficiaries/new"><Users className="h-4 w-4"/>Add beneficiary</Link><Link className="btn-s justify-start" to="/transfers/history"><History className="h-4 w-4"/>Transfer history</Link></div></Card>
+   <Card><h2 className="mb-2 font-semibold">Quick actions</h2><div className="grid gap-2"><Link className="btn-s justify-start" to="/transfers/new?mode=own"><Repeat className="h-4 w-4"/>Between my accounts</Link><Link className="btn-s justify-start" to="/beneficiaries/new"><Users className="h-4 w-4"/>Add beneficiary</Link><Link className="btn-s justify-start" to="/transfers/history"><History className="h-4 w-4"/>Transfer history</Link>
+   <Link className="btn-s justify-start" to="/demo-payouts">
+  <ShieldCheck className="h-4 w-4"/>
+  Demo Payout System
+</Link>
+   </div></Card>
   </div></div></>}
+
+
+
+
