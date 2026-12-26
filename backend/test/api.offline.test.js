@@ -52,8 +52,11 @@ test("register/login validate input before touching the DB", async () => {
     const post = (p, b) => fetch(base + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
     assert.strictEqual((await post("/api/auth/register", { name: "A", email: "bad", password: "12345678" })).status, 400);
     assert.strictEqual((await post("/api/auth/register", { name: "Valid Name", email: "a@b.co", password: "short" })).status, 400);
+    assert.strictEqual((await post("/api/auth/register", { name: "Valid Name", email: { $ne: null }, password: "ValidPassword1" })).status, 400);
+    assert.strictEqual((await post("/api/auth/register", { name: "Valid Name", email: "a@b.co", password: "ValidPassword1" })).status, 503);
     assert.strictEqual((await post("/api/auth/login", {})).status, 400);
     assert.strictEqual((await post("/api/auth/login", { email: { $ne: null }, password: { $ne: null } })).status, 400); // NoSQL-injection shape
+    assert.strictEqual((await post("/api/auth/login", { email: "a@b.co", password: "ValidPassword1" })).status, 503);
   });
 });
 
