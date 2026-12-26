@@ -11,7 +11,7 @@ export function Login(){const{signIn}=useApp();const nav=useNavigate(),loc=useLo
   <button className="btn-p w-full" disabled={busy}>{busy&&<Spinner/>}Login</button><p className="muted text-center text-sm">New here? <Link className="text-indigo-600" to="/register">Create an account</Link></p></form></Shell>}
 const STEPS=['Personal','Contact','Security','Review'];
 export function Register(){const nav=useNavigate();const{toast}=useApp();const[step,setStep]=useState(0);const[f,setF]=useState({name:'',dob:'',email:'',mobile:'',address:'',password:'',confirm:'',terms:false});const[e,setE]=useState({}),[busy,setBusy]=useState(false),[err,setErr]=useState('');const set=k=>x=>setF({...f,[k]:x.target.value});
- const check=n=>{const v={};if(n===0){if(f.name.trim().length<3)v.name='Enter your full name';if(!f.dob)v.dob='Enter your date of birth';else if(new Date(f.dob)>new Date())v.dob='Date of birth cannot be in the future'}
+ const check=n=>{const v={};if(n===0){if(f.name.trim().length<2)v.name='Enter your full name';if(!f.dob)v.dob='Enter your date of birth';else if(new Date(f.dob)>new Date())v.dob='Date of birth cannot be in the future'}
   if(n===1){if(!emailOk(f.email))v.email='Enter a valid email address';if(!/^[6-9]\d{9}$/.test(f.mobile))v.mobile='Enter a valid 10-digit mobile number'}
   if(n===2){if(strength(f.password)<4)v.password='Use 8+ characters with upper, lower and a number';if(f.confirm!==f.password)v.confirm='Passwords do not match';if(!f.terms)v.terms='Accept the terms to continue'}return v};
  const next=()=>{const v=check(step);setE(v);if(!Object.keys(v).length)setStep(step+1)};

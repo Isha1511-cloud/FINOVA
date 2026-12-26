@@ -1,5 +1,8 @@
-const dns = require('dns');
-dns.setServers(['1.1.1.1', '8.8.8.8']);
+const dns = require("dns");
+if (process.env.DNS_SERVERS) {
+  const servers = process.env.DNS_SERVERS.split(",").map((s) => s.trim()).filter(Boolean);
+  if (servers.length) dns.setServers(servers);
+}
 
 
 // CHANGED: refactored. Config validation, CORS fix, health reports DB state,
@@ -21,7 +24,9 @@ function createApp(config = getConfig()) {
     cors({
       origin(origin, cb) {
         if (!origin || config.corsOrigins.includes("*") || config.corsOrigins.includes(origin)) return cb(null, true);
-        return cb(new Error(`Origin ${origin} not allowed by CORS`));
+        const err = new Error(`Origin ${origin} not allowed by CORS`);
+        err.status = 403;
+        return cb(err);
       },
     })
   );
@@ -70,6 +75,9 @@ async function startServer() {
     throw new Error("JWT_SECRET is missing or shorter than 32 characters. Generate one with: node -e \"console.log(require('crypto').randomBytes(48).toString('hex'))\"");
   }
   if (config.frontendUrlWasPlaceholder) logger.warn("FRONTEND_URL is a placeholder; using http://localhost:5173 for CORS.");
+  if (process.env.NODE_ENV === "production" && !process.env.FRONTEND_URL) {
+    logger.warn("FRONTEND_URL is not set in production; CORS only allows http://localhost:5173.");
+  }
 
   if (config.mongoUri) {
     try {
@@ -85,7 +93,7 @@ async function startServer() {
     logger.warn("MONGODB_URI is not set. Backend starting in offline/degraded mode. (Health check: 503 degraded)");
   }
   const app = createApp(config);
-  const server = app.listen(config.port, () => logger.info(`Backend running at http://localhost:${config.port}`));
+  const server = app.listen(config.port, "0.0.0.0", () => logger.info(`Backend running on port ${config.port}`));
 
   server.on("error", (err) => {
     logger.error(err.code === "EADDRINUSE" ? `Port ${config.port} is already in use. Change PORT in .env.` : err.message);
